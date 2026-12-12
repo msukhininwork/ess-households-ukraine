@@ -1,11 +1,12 @@
-"""Who lives with whom in Ukraine: ESS Round 10 (Jan-Feb 2022) vs Round 11 (2024).
+"""Who lives with whom in Ukraine: household types and loneliness across ESS rounds.
 
 Usage
 -----
-    python analysis.py --r10 data/ESS10.dta --r11 data/ESS11.dta [--country UA]
+    python analysis.py --data data/ESS6.dta data/ESS11.dta [--country UA]
 
-One file may hold both rounds (pass it twice); the round is taken from `essround`
-when present. Formats: .dta, .sav, .csv, .parquet. Microdata stay in `data/`,
+Any number of ESS files (single rounds or a cumulative file); the round is taken
+from `essround`. Files without the country are skipped (note: the integrated
+ESS Round 10 file does not contain Ukraine). Formats: .dta, .sav, .csv, .parquet. Microdata stay in `data/`,
 which is git-ignored (ESS conditions of use).
 
 Household type of the respondent (person-level shares, weighted), from the
@@ -52,7 +53,7 @@ TYPES = ["lives alone", "couple without children", "couple with children",
 SLIDE_2022 = {"lives alone": 14, "couple without children": 21, "couple with children": 33,
               "single parent": 10, "with parents": 19}  # lecture slide, Feb 2022
 MAXGRID = 24
-C_R10, C_R11 = "#9dc8f7", "#1757ac"  # sequential blue: earlier = lighter
+ROUND_YEAR = {1: 2002, 2: 2004, 3: 2006, 4: 2008, 5: 2010, 6: 2012, 7: 2014, 8: 2016, 9: 2018, 10: 2022, 11: 2024}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 
@@ -98,7 +99,7 @@ def survey_year(df: pd.DataFrame, rnd: int) -> pd.Series:
             y = num(df, c).where(lambda x: x.between(2000, 2030))
             if y.notna().any():
                 return y.fillna(y.median())
-    return pd.Series({10: 2022, 11: 2024}.get(rnd, np.nan), index=df.index, dtype=float)
+    return pd.Series(ROUND_YEAR.get(rnd, np.nan), index=df.index, dtype=float)
 
 
 def household_type(df: pd.DataFrame, rnd: int, child_max_age: int | None) -> pd.DataFrame:
@@ -175,20 +176,34 @@ def shares(d: pd.DataFrame, by: list[str] | None = None) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def compare(s: pd.DataFrame, by: list[str] | None = None) -> pd.DataFrame:
+def compare(s: pd.DataFrame, base: int, last: int, by: list[str] | None = None) -> pd.DataFrame:
     keys = (by or []) + ["type"]
-    a = s[s["round"] == 10].set_index(keys)
-    b = s[s["round"] == 11].set_index(keys)
-    c = pd.DataFrame({"r10": a["share"], "r11": b["share"], "n_r10": a["n"], "n_r11": b["n"]})
+    a = s[s["round"] == base].set_index(keys)
+    b = s[s["round"] == last].set_index(keys)
+    c = pd.DataFrame({"base": a["share"], "last": b["share"], "n_base": a["n"], "n_last": b["n"]})
     se = np.sqrt(a["se"] ** 2 + b["se"] ** 2)
-    c["change_pp"] = 100 * (c["r11"] - c["r10"])
+    c["change_pp"] = 100 * (c["last"] - c["base"])
     c["ci95_low_pp"] = c["change_pp"] - 196 * se
     c["ci95_high_pp"] = c["change_pp"] + 196 * se
     c["significant_5pct"] = (c["ci95_low_pp"] > 0) | (c["ci95_high_pp"] < 0)
+    c.insert(0, "base_round", base)
+    c.insert(1, "last_round", last)
     return c.reset_index()
 
 
 # ------------------------------------------------------------------------ figures
+RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+SHORT = ["alone", "couple,\nno children", "couple +\nchildren", "single\nparent", "with\nparents", "other"]
+
+
+def rlabel(r: int) -> str:
+    return f"ESS{r} ({ROUND_YEAR.get(r, '?')})"
+
+
+def colors(rounds):
+    return dict(zip(rounds, RAMP[-len(rounds):] if len(rounds) <= len(RAMP) else RAMP))
+
+
 def style(ax):
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color(TEXT2)
@@ -196,48 +211,55 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def fig_types(cmp: pd.DataFrame, out: Path, label: str):
-    fig, ax = plt.subplots(figsize=(8.5, 4.4), dpi=150)
+def fig_types(s: pd.DataFrame, rounds: list[int], out: Path, label: str, slide: bool):
+    col = colors(rounds)
+    fig, ax = plt.subplots(figsize=(9, 4.8), dpi=150)
     style(ax)
     ax.grid(axis="x", color=GRID)
     ax.spines["left"].set_visible(False)
-    rows = cmp.set_index("type").loc[TYPES]
-    for i, (t, r) in enumerate(rows.iterrows()):
+    piv = s.pivot(index="type", columns="round", values="share").loc[TYPES] * 100
+    for i, t in enumerate(TYPES):
         y = len(TYPES) - 1 - i
-        ax.plot([100 * r.r10, 100 * r.r11], [y, y], color=GRID, lw=3, zorder=1)
-        ax.plot(100 * r.r10, y, "o", ms=9, color=C_R10, mec="white", mew=1.5, zorder=2)
-        ax.plot(100 * r.r11, y, "o", ms=9, color=C_R11, mec="white", mew=1.5, zorder=3)
-        star = " *" if r.significant_5pct else ""
-        ax.text(max(100 * r.r10, 100 * r.r11) + 1.2, y,
-                f"{100 * r.r10:.0f}% → {100 * r.r11:.0f}% ({r.change_pp:+.1f} pp{star})",
+        vals = piv.loc[t, rounds].to_numpy(float)
+        ax.plot([np.nanmin(vals), np.nanmax(vals)], [y, y], color=GRID, lw=3, zorder=1)
+        for r in rounds:
+            ax.plot(piv.loc[t, r], y, "o", ms=9, color=col[r], mec="white", mew=1.5, zorder=3)
+        if slide and t in SLIDE_2022:
+            ax.plot(SLIDE_2022[t], y, "D", ms=7, mfc="white", mec=TEXT, mew=1.5, zorder=4)
+        txt = " → ".join(f"{piv.loc[t, r]:.0f}%" for r in rounds)
+        ax.text(np.nanmax(list(vals) + [SLIDE_2022.get(t, 0) if slide else 0]) + 1.5, y, txt,
                 va="center", fontsize=9, color=TEXT)
     ax.set_yticks(range(len(TYPES)))
     ax.set_yticklabels(TYPES[::-1], fontsize=10, color=TEXT)
     ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
-    ax.set_xlim(0, max(55, 100 * rows[["r10", "r11"]].max().max() + 22))
-    ax.plot([], [], "o", color=C_R10, label="ESS R10, Jan–Feb 2022")
-    ax.plot([], [], "o", color=C_R11, label="ESS R11, 2024")
+    ax.set_xlim(0, 60)
+    for r in rounds:
+        ax.plot([], [], "o", color=col[r], label=rlabel(r))
+    if slide:
+        ax.plot([], [], "D", mfc="white", mec=TEXT, label="lecture slide, Feb 2022")
     ax.legend(frameon=False, fontsize=9, loc="lower right")
-    ax.set_title(f"{label}: who adults live with, before and during the full-scale war",
-                 loc="left", fontsize=11.5, color=TEXT)
-    fig.text(0.01, 0.01, "Weighted shares of adults. * change significant at 5% (Kish effective n).",
+    ax.set_title(f"{label}: who adults live with", loc="left", fontsize=11.5, color=TEXT)
+    fig.text(0.01, 0.01, "Weighted shares of respondents; household type from the ESS household grid.",
              fontsize=8, color=TEXT2)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(out)
     plt.close(fig)
 
 
-def fig_gender(cmpg: pd.DataFrame, out: Path, label: str):
+def fig_gender(sg: pd.DataFrame, rounds: list[int], out: Path, label: str):
+    col = colors(rounds)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), dpi=150, sharey=True)
+    k = len(rounds)
+    wdt = 0.8 / k
     for ax, g in zip(axes, ["women", "men"]):
         style(ax)
         ax.grid(axis="y", color=GRID)
-        r = cmpg[cmpg["gender"] == g].set_index("type").reindex(TYPES)
         x = np.arange(len(TYPES))
-        ax.bar(x - 0.2, 100 * r.r10, width=0.38, color=C_R10, label="R10, 2022")
-        ax.bar(x + 0.2, 100 * r.r11, width=0.38, color=C_R11, label="R11, 2024")
+        for j, r in enumerate(rounds):
+            v = sg[(sg.gender == g) & (sg["round"] == r)].set_index("type").reindex(TYPES)["share"] * 100
+            ax.bar(x - 0.4 + wdt * (j + 0.5), v, width=wdt * 0.92, color=col[r], label=rlabel(r))
         ax.set_xticks(x)
-        ax.set_xticklabels(["alone", "couple,\nno children", "couple +\nchildren", "single\nparent", "with\nparents", "other"], fontsize=8, color=TEXT)
+        ax.set_xticklabels(SHORT, fontsize=8, color=TEXT)
         ax.set_title(g.capitalize(), loc="left", fontsize=11, color=TEXT)
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(decimals=0))
     axes[0].legend(frameon=False, fontsize=9)
@@ -250,61 +272,78 @@ def fig_gender(cmpg: pd.DataFrame, out: Path, label: str):
 # ---------------------------------------------------------------------------- run
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--r10", type=Path, required=True)
-    ap.add_argument("--r11", type=Path, required=True)
+    ap.add_argument("--data", type=Path, nargs="+", required=True,
+                    help="one or more ESS files (single rounds or a cumulative file)")
     ap.add_argument("--country", default="UA")
     ap.add_argument("--label", default="Ukraine")
     ap.add_argument("--child-max-age", type=int, default=None)
+    ap.add_argument("--no-slide", action="store_true", help="do not show the lecture-slide values for Feb 2022")
     ap.add_argument("--out", type=Path, default=Path("results"))
     a = ap.parse_args()
     (a.out / "figures").mkdir(parents=True, exist_ok=True)
 
-    parts, info = [], {}
-    for rnd, path in ((10, a.r10), (11, a.r11)):
-        raw = load(path, rnd, a.country)
-        hh = household_type(raw, rnd, a.child_max_age)
-        info[f"round_{rnd}"] = {"file": path.name, "n": int(len(hh)),
-                                "n_household_type_known": int(hh["hhtype"].notna().sum()),
-                                "weight": hh.attrs.get("weight", "none"),
-                                "loneliness_available": bool(hh["lonely_some"].notna().any())}
-        parts.append(hh)
+    parts, info = [], {"country": a.country, "rounds": {}}
+    for path in a.data:
+        df = read_any(path)
+        df.columns = [c.lower() for c in df.columns]
+        df = df[df["cntry"].astype(str).str.strip().str.upper() == a.country.upper()]
+        if df.empty:
+            info["rounds"][path.name] = f"no {a.country} respondents in this file"
+            print(f"! {path.name}: no {a.country} respondents, skipped")
+            continue
+        for rnd, g in df.groupby(pd.to_numeric(df["essround"], errors="coerce")):
+            rnd = int(rnd)
+            hh = household_type(g.copy(), rnd, a.child_max_age)
+            info["rounds"][f"ESS{rnd}"] = {"file": path.name, "n": int(len(hh)),
+                                           "n_household_type_known": int(hh["hhtype"].notna().sum()),
+                                           "weight": hh.attrs.get("weight", "none"),
+                                           "loneliness_available": bool(hh["lonely_some"].notna().any())}
+            parts.append(hh)
+    if not parts:
+        sys.exit("No usable data.")
     d = pd.concat(parts, ignore_index=True)
+    rounds = sorted(d["round"].unique().tolist())
+    last = rounds[-1]
 
     s = shares(d, ["round"])
-    cmp = compare(s)
-    cmp["slide_feb_2022_pct"] = cmp["type"].map(SLIDE_2022)
-    cmp.to_csv(a.out / "household_types.csv", index=False, float_format="%.4f")
+    wide = s.pivot(index="type", columns="round", values="share").loc[TYPES]
+    wide.columns = [f"ESS{r}" for r in wide.columns]
+    wide["lecture_slide_feb_2022"] = pd.Series(SLIDE_2022) / 100
+    wide.to_csv(a.out / "household_types.csv", float_format="%.4f")
+    s.to_csv(a.out / "household_types_long.csv", index=False, float_format="%.4f")
+    if len(rounds) > 1:
+        pd.concat([compare(s, r, last) for r in rounds[:-1]]).to_csv(
+            a.out / "changes_vs_latest.csv", index=False, float_format="%.4f")
 
     sg = shares(d[d["gender"].notna()], ["round", "gender"])
-    cmpg = compare(sg, ["gender"])
-    cmpg.to_csv(a.out / "household_types_by_gender.csv", index=False, float_format="%.4f")
-
+    sg.to_csv(a.out / "household_types_by_gender.csv", index=False, float_format="%.4f")
     sa = shares(d[d["agegroup"].notna()], ["round", "agegroup"])
-    compare(sa, ["agegroup"]).to_csv(a.out / "household_types_by_age.csv", index=False, float_format="%.4f")
+    sa.to_csv(a.out / "household_types_by_age.csv", index=False, float_format="%.4f")
 
     rows = []
     for col, lab in (("lonely_some", "lonely at least some of the time"),
                      ("lonely_most", "lonely most or all of the time")):
-        for grp_name, grp in [("all", d)] + [(t, d[d["hhtype"] == t]) for t in TYPES]:
-            for rnd in (10, 11):
+        groups = [("all", d)] + [(t, d[d["hhtype"] == t]) for t in TYPES] + \
+                 [(f"{gn}", d[d["gender"] == gn]) for gn in ("women", "men")]
+        for gname, grp in groups:
+            for rnd in rounds:
                 g = grp[grp["round"] == rnd]
-                p, se, n = wshare(g[col], g["w"])
-                rows.append({"measure": lab, "group": grp_name, "round": rnd, "share": p, "se": se, "n": n})
-    pd.DataFrame(rows).to_csv(a.out / "loneliness.csv", index=False, float_format="%.4f")
+                p_, se, n = wshare(g[col], g["w"])
+                rows.append({"measure": lab, "group": gname, "round": rnd, "share": p_, "se": se, "n": n})
+    lon = pd.DataFrame(rows)
+    lon.to_csv(a.out / "loneliness.csv", index=False, float_format="%.4f")
 
-    hhsize = d.groupby("round").apply(lambda g: np.average(g["hhmmb"].dropna(), weights=g.loc[g["hhmmb"].notna(), "w"]),
-                                      include_groups=False)
-    info["mean_household_size"] = {int(k): round(float(v), 2) for k, v in hhsize.items()}
+    info["mean_household_size"] = {f"ESS{int(r)}": round(float(np.average(g["hhmmb"].dropna(),
+                                    weights=g.loc[g["hhmmb"].notna(), "w"])), 2) for r, g in d.groupby("round")}
     info["child_max_age"] = a.child_max_age
     (a.out / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False))
 
-    fig_types(cmp, a.out / "figures" / "fig1_household_types.png", a.label)
-    fig_gender(cmpg, a.out / "figures" / "fig2_by_gender.png", a.label)
+    fig_types(s, rounds, a.out / "figures" / "fig1_household_types.png", a.label, not a.no_slide)
+    fig_gender(sg, rounds, a.out / "figures" / "fig2_by_gender.png", a.label)
 
     pd.set_option("display.width", 160)
     print(json.dumps(info, indent=2, ensure_ascii=False))
-    print(cmp.round(3).to_string(index=False))
-    lon = pd.DataFrame(rows)
+    print((wide * 100).round(1).to_string())
     print(lon[lon.group == "all"].round(3).to_string(index=False))
 
 

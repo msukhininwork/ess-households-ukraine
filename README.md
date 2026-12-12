@@ -12,12 +12,12 @@ What does the next snapshot, ESS Round 11 (2024), show?
 | `AI_log.md` | AI-use log |
 
 ## Data
-European Social Survey, Round 10 and Round 11, Ukraine (ess.sikt.no, free registration). Microdata are not in this repository
+European Social Survey, Ukraine (ess.sikt.no, free registration). Note: the integrated ESS Round 10 file (ESS10e03_3) contains no Ukrainian respondents, so the February 2022 figures are taken from the lecture slide, and ESS Round 6 (2012) serves as the earlier snapshot computed with the same method. Microdata are not in this repository
 (ESS conditions of use). Put the files in `data/` and run:
 
 ```bash
 pip install -r requirements.txt
-python analysis.py --r10 data/<ESS10 file> --r11 data/<ESS11 file>
+python analysis.py --data data/<ESS6 file> data/<ESS11 file>
 ```
 
 ## Method
