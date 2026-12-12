@@ -1,0 +1,6 @@
+# ESS microdata: do not publish (ESS conditions of use)
+data/
+*.dta
+*.sav
+*.zip
+__pycache__/
