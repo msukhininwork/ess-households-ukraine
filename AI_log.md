@@ -17,13 +17,21 @@ as the first commit. The file has not been edited since.
 4. «1) менша бо економіка заствляє нас орендувати житло разом 2) менше на 5% 3) більше, бо багато віськових + мами з дітсься вихжають за кордон 4) більше, діти виїхали з прифтонових 5) більше, бо стрес через віцну ґ»
 5. «сам викачай дані з сайту / є репа»
 6. «пиши код поки качаю»
+7. [uploaded ESS10e03_3.zip and ESS11e04_2.zip, no text]
+8. [uploaded ESS6e02_7.zip, no text]
 
 ## 4. What I did with the output, and why
 | Output | What happened | Why |
 |---|---|---|
 | Refusal to answer the forecast questions for me | Accepted; I wrote my own answers | The forecast must be mine and written before the data |
 | Download of ESS data | Claude could not do it (ESS site blocked from its environment; download needs my login); I downloaded the files | Data access requires my own registration |
-| `analysis.py` | Written by Claude, first tested on synthetic data (not committed) | [ADD after the real run] |
+| `analysis.py` | Written by Claude, tested on synthetic data (not committed), then run on the real ESS files | Covers household types, loneliness, gender and age breakdowns, significance of changes |
+| ESS Round 10 as the 2022 baseline | Dropped: the integrated ESS10 file has no Ukrainian respondents. I downloaded ESS Round 6 instead, so 2013 and 2024 are computed with the same code; the slide's 2022 values are shown only as a reference | A comparison with numbers of unknown definition would not be honest |
+| Territory check | Claude found that the 2013 sample includes Donetsk, Luhansk and Crimea and the 2024 sample does not; the results were re-run without them (`results/same_territory/`) | To make sure the change is not just a different territory |
+| README results and the forecast table | Numbers copied from `results/*.csv`; the "What I take from this" lines are mine | [ADD: what I changed] |
 
-## 5. Claim checked against a named source
-[ADD after the real run]
+## 5. Claims checked against a named source
+1. **Claim (Claude):** the integrated ESS Round 10 file contains no Ukrainian respondents. **Source:** ESS Round 10 integrated file, edition 3.3 (`ESS10e03_3.dta`, Sikt). **Result:** correct; the file has 22 countries and no rows with `cntry = UA`.
+2. **Claim (Claude's code):** `rshipa` codes 1 = partner, 2 = son/daughter, 3 = parent; `fltlnl` 1–4 from "none or almost none" to "all or almost all of the time". **Source:** value labels in `ESS11e04_2.dta` (ESS Round 11, edition 4.2). **Result:** correct.
+3. **Claim (Claude):** the 2013 Ukrainian sample includes Donetsk, Luhansk and Crimea, the 2024 sample does not. **Source:** ESS6 codebook (`ESS6e02_7 codebook.html`): UA21 Донецька, UA22 Луганська, UA44 Автономна Республіка Крим; region frequencies in both files. **Result:** correct.
+[ADD: one claim you checked yourself]

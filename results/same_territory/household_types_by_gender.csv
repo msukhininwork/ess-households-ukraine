@@ -1,0 +1,25 @@
+round,gender,type,share,se,n
+6,men,lives alone,0.0557,0.0100,656
+6,men,couple without children,0.2585,0.0191,656
+6,men,couple with children,0.3803,0.0212,656
+6,men,single parent,0.0316,0.0076,656
+6,men,with parents,0.2631,0.0192,656
+6,men,other,0.0109,0.0045,656
+6,women,lives alone,0.0886,0.0098,1065
+6,women,couple without children,0.2072,0.0140,1065
+6,women,couple with children,0.3777,0.0167,1065
+6,women,single parent,0.1811,0.0133,1065
+6,women,with parents,0.1237,0.0113,1065
+6,women,other,0.0217,0.0050,1065
+11,men,lives alone,0.1415,0.0129,941
+11,men,couple without children,0.3411,0.0176,941
+11,men,couple with children,0.2543,0.0161,941
+11,men,single parent,0.0371,0.0070,941
+11,men,with parents,0.1778,0.0142,941
+11,men,other,0.0483,0.0079,941
+11,women,lives alone,0.1652,0.0103,1698
+11,women,couple without children,0.2635,0.0122,1698
+11,women,couple with children,0.2681,0.0123,1698
+11,women,single parent,0.1782,0.0106,1698
+11,women,with parents,0.0985,0.0083,1698
+11,women,other,0.0265,0.0045,1698

@@ -196,12 +196,16 @@ RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d
 SHORT = ["alone", "couple,\nno children", "couple +\nchildren", "single\nparent", "with\nparents", "other"]
 
 
+FIELD_YEAR: dict[int, str] = {}
+
+
 def rlabel(r: int) -> str:
-    return f"ESS{r} ({ROUND_YEAR.get(r, '?')})"
+    return f"ESS{r} ({FIELD_YEAR.get(r, ROUND_YEAR.get(r, '?'))})"
 
 
 def colors(rounds):
-    return dict(zip(rounds, RAMP[-len(rounds):] if len(rounds) <= len(RAMP) else RAMP))
+    idx = np.linspace(1, len(RAMP) - 1, len(rounds)).round().astype(int) if len(rounds) > 1 else [len(RAMP) - 2]
+    return dict(zip(rounds, [RAMP[i] for i in idx]))
 
 
 def style(ax):
@@ -278,6 +282,8 @@ def main():
     ap.add_argument("--label", default="Ukraine")
     ap.add_argument("--child-max-age", type=int, default=None)
     ap.add_argument("--no-slide", action="store_true", help="do not show the lecture-slide values for Feb 2022")
+    ap.add_argument("--exclude-regions", nargs="*", default=[],
+                    help="region codes to drop in every round, e.g. UA21 UA22 UA44 (Donetsk, Luhansk, Crimea)")
     ap.add_argument("--out", type=Path, default=Path("results"))
     a = ap.parse_args()
     (a.out / "figures").mkdir(parents=True, exist_ok=True)
@@ -287,6 +293,8 @@ def main():
         df = read_any(path)
         df.columns = [c.lower() for c in df.columns]
         df = df[df["cntry"].astype(str).str.strip().str.upper() == a.country.upper()]
+        if a.exclude_regions and "region" in df.columns:
+            df = df[~df["region"].astype(str).str.strip().isin(a.exclude_regions)]
         if df.empty:
             info["rounds"][path.name] = f"no {a.country} respondents in this file"
             print(f"! {path.name}: no {a.country} respondents, skipped")
@@ -294,10 +302,13 @@ def main():
         for rnd, g in df.groupby(pd.to_numeric(df["essround"], errors="coerce")):
             rnd = int(rnd)
             hh = household_type(g.copy(), rnd, a.child_max_age)
+            fy = survey_year(g, rnd)
+            FIELD_YEAR[rnd] = str(int(fy.median())) if fy.notna().any() else str(ROUND_YEAR.get(rnd, "?"))
             info["rounds"][f"ESS{rnd}"] = {"file": path.name, "n": int(len(hh)),
                                            "n_household_type_known": int(hh["hhtype"].notna().sum()),
                                            "weight": hh.attrs.get("weight", "none"),
-                                           "loneliness_available": bool(hh["lonely_some"].notna().any())}
+                                           "loneliness_available": bool(hh["lonely_some"].notna().any()),
+                                           "fieldwork_year": FIELD_YEAR[rnd]}
             parts.append(hh)
     if not parts:
         sys.exit("No usable data.")
@@ -336,6 +347,7 @@ def main():
     info["mean_household_size"] = {f"ESS{int(r)}": round(float(np.average(g["hhmmb"].dropna(),
                                     weights=g.loc[g["hhmmb"].notna(), "w"])), 2) for r, g in d.groupby("round")}
     info["child_max_age"] = a.child_max_age
+    info["excluded_regions"] = a.exclude_regions
     (a.out / "run_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False))
 
     fig_types(s, rounds, a.out / "figures" / "fig1_household_types.png", a.label, not a.no_slide)

@@ -1,0 +1,37 @@
+measure,group,round,share,se,n
+lonely at least some of the time,all,6,0.5482,0.0138,1670
+lonely at least some of the time,all,11,0.4316,0.0111,2622
+lonely at least some of the time,lives alone,6,0.7969,0.0242,297
+lonely at least some of the time,lives alone,11,0.6353,0.0173,812
+lonely at least some of the time,couple without children,6,0.5171,0.0264,420
+lonely at least some of the time,couple without children,11,0.4021,0.0197,705
+lonely at least some of the time,couple with children,6,0.5092,0.0238,509
+lonely at least some of the time,couple with children,11,0.3118,0.0228,483
+lonely at least some of the time,single parent,6,0.6698,0.0362,198
+lonely at least some of the time,single parent,11,0.5100,0.0328,290
+lonely at least some of the time,with parents,6,0.5068,0.0368,215
+lonely at least some of the time,with parents,11,0.4116,0.0332,242
+lonely at least some of the time,other,6,0.4392,0.0963,30
+lonely at least some of the time,other,11,0.4232,0.0641,70
+lonely at least some of the time,women,6,0.5857,0.0172,1034
+lonely at least some of the time,women,11,0.4517,0.0138,1695
+lonely at least some of the time,men,6,0.5048,0.0221,636
+lonely at least some of the time,men,11,0.3979,0.0183,927
+lonely most or all of the time,all,6,0.2075,0.0113,1670
+lonely most or all of the time,all,11,0.1590,0.0082,2622
+lonely most or all of the time,lives alone,6,0.4302,0.0298,297
+lonely most or all of the time,lives alone,11,0.3435,0.0171,812
+lonely most or all of the time,couple without children,6,0.1814,0.0203,420
+lonely most or all of the time,couple without children,11,0.0996,0.0121,705
+lonely most or all of the time,couple with children,6,0.1641,0.0176,509
+lonely most or all of the time,couple with children,11,0.0744,0.0129,483
+lonely most or all of the time,single parent,6,0.3189,0.0359,198
+lonely most or all of the time,single parent,11,0.2390,0.0280,290
+lonely most or all of the time,with parents,6,0.1676,0.0275,215
+lonely most or all of the time,with parents,11,0.1420,0.0236,242
+lonely most or all of the time,other,6,0.3088,0.0896,30
+lonely most or all of the time,other,11,0.2648,0.0573,70
+lonely most or all of the time,women,6,0.2447,0.0150,1034
+lonely most or all of the time,women,11,0.1756,0.0106,1695
+lonely most or all of the time,men,6,0.1646,0.0164,636
+lonely most or all of the time,men,11,0.1309,0.0126,927

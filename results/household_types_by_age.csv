@@ -1,0 +1,37 @@
+round,agegroup,type,share,se,n
+6,15-34,lives alone,0.0255,0.0069,640
+6,15-34,couple without children,0.1493,0.0157,640
+6,15-34,couple with children,0.3300,0.0207,640
+6,15-34,single parent,0.0336,0.0079,640
+6,15-34,with parents,0.4428,0.0218,640
+6,15-34,other,0.0188,0.0060,640
+6,35-59,lives alone,0.0482,0.0083,829
+6,35-59,couple without children,0.2058,0.0156,829
+6,35-59,couple with children,0.5262,0.0192,829
+6,35-59,single parent,0.1414,0.0134,829
+6,35-59,with parents,0.0690,0.0098,829
+6,35-59,other,0.0094,0.0037,829
+6,60+,lives alone,0.1957,0.0168,704
+6,60+,couple without children,0.3883,0.0207,704
+6,60+,couple with children,0.1630,0.0157,704
+6,60+,single parent,0.2137,0.0174,704
+6,60+,with parents,0.0131,0.0048,704
+6,60+,other,0.0261,0.0068,704
+11,15-34,lives alone,0.0759,0.0130,525
+11,15-34,couple without children,0.1596,0.0180,525
+11,15-34,couple with children,0.2318,0.0208,525
+11,15-34,single parent,0.0447,0.0102,525
+11,15-34,with parents,0.4109,0.0242,525
+11,15-34,other,0.0770,0.0131,525
+11,35-59,lives alone,0.1151,0.0110,1077
+11,35-59,couple without children,0.2777,0.0155,1077
+11,35-59,couple with children,0.3870,0.0168,1077
+11,35-59,single parent,0.1362,0.0119,1077
+11,35-59,with parents,0.0676,0.0087,1077
+11,35-59,other,0.0164,0.0044,1077
+11,60+,lives alone,0.2661,0.0158,1011
+11,60+,couple without children,0.4098,0.0176,1011
+11,60+,couple with children,0.1170,0.0115,1011
+11,60+,single parent,0.1634,0.0132,1011
+11,60+,with parents,0.0130,0.0041,1011
+11,60+,other,0.0306,0.0062,1011

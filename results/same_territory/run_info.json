@@ -1,0 +1,31 @@
+{
+  "country": "UA",
+  "rounds": {
+    "ESS6": {
+      "file": "ESS6e02_7.dta",
+      "n": 1722,
+      "n_household_type_known": 1721,
+      "weight": "anweight",
+      "loneliness_available": true,
+      "fieldwork_year": "2013"
+    },
+    "ESS11": {
+      "file": "ESS11e04_2.dta",
+      "n": 2661,
+      "n_household_type_known": 2639,
+      "weight": "anweight",
+      "loneliness_available": true,
+      "fieldwork_year": "2024"
+    }
+  },
+  "mean_household_size": {
+    "ESS6": 3.32,
+    "ESS11": 2.79
+  },
+  "child_max_age": null,
+  "excluded_regions": [
+    "UA21",
+    "UA22",
+    "UA44"
+  ]
+}

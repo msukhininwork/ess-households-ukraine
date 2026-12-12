@@ -1,0 +1,7 @@
+type,base_round,last_round,base,last,n_base,n_last,change_pp,ci95_low_pp,ci95_high_pp,significant_5pct
+lives alone,6,11,0.0733,0.1563,1721,2639,8.3010,6.1883,10.4137,True
+couple without children,6,11,0.2310,0.2926,1721,2639,6.1568,3.1486,9.1651,True
+couple with children,6,11,0.3789,0.2629,1721,2639,-11.5997,-14.8340,-8.3653,True
+single parent,6,11,0.1118,0.1253,1721,2639,1.3478,-0.8752,3.5709,False
+with parents,6,11,0.1883,0.1282,1721,2639,-6.0064,-8.5610,-3.4517,True
+other,6,11,0.0167,0.0347,1721,2639,1.8003,0.7477,2.8529,True
