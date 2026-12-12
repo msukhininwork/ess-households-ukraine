@@ -74,5 +74,3 @@ The February 2022 values from the lecture slide could not be reproduced: the int
 | Single parents | «більше, бо багато віськових + мами з дітсься вихжають за кордон» | 10% (slide) → 12.5%; but 12.1% in 2013 | **Unclear**: higher than the slide, unchanged against the same-method 2013 value |
 | With parents | «більше, діти виїхали з прифтонових» | 19% (slide) → 12.8% | **No**: it fell |
 | Loneliness | «більше, бо стрес через віцну» | most or all of the time 20.1% (2013) → 15.9% (2024) | **No** against 2013; no 2022 measure exists |
-
-**What I take from this:** _TODO (Mykola, 3–4 sentences in your own words)._
